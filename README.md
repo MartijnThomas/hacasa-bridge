@@ -2,12 +2,13 @@
 
 Een zelfstandige Home Assistant-integratie voor lokale koppelingen met HaCasa Nova en de fork `coasting24/HaCasa` (`fork-improvements`). Geen externe API, API-sleutels of eigen weerservice.
 
-**Versie 1.0.0.** De databronnen blijven in hun eigen integraties:
+**Versie 1.1.0.** De databronnen blijven in hun eigen integraties:
 
 | Verantwoordelijkheid | Integratie |
 | --- | --- |
 | ILM-fijnstof, NO₂ en UFP | [Air Quality & Pollen](https://github.com/MartijnThomas/air-quality-pollen) |
 | Open-Meteo/CAMS AQI en pollenconcentraties | Air Quality & Pollen |
+| Uitgebreide pollenvoorspelling en soortspecifieke risiconiveaus | [Kleenex Pollen Radar / Scottex](https://github.com/MarcoGos/kleenex_pollenradar) |
 | Officiële KNMI-waarschuwingen en weersverwachting | [NL Weather](https://github.com/PaulVanSchayck/ha-nl-weather) |
 | Pollenindices 0–3, waarschuwingenformaat en HaCasa-export | **HaCasa Bridge** |
 
@@ -31,11 +32,30 @@ Na bijwerken van de databron naar **2.0.0** en herstarten kun je in de bridge de
 
 ## Welke sensoren kiezen?
 
+### Aanbevolen voor pollen: Kleenex
+
+1. Zoek **Kleenex Pollen Radar** in HACS, installeer en herstart Home Assistant.
+2. Voeg **Kleenex Pollen Radar** toe via **Instellingen → Apparaten & diensten**. Stel daar zelf je regio en plaats/postcode in; deze gegevens horen niet in deze repository.
+3. Open het Kleenex-apparaat en schakel de gewenste pollensoorten in. Detailentiteiten zijn standaard uitgeschakeld. Je mag de concentratie, het niveau of beide aanzetten; één ingeschakelde variant is voldoende.
+4. Werk **HaCasa Bridge** bij naar **1.1.0** en herstart. Open **Configureer** bij je bestaande bridge of voeg een nieuwe toe. Selecteer de gewenste **Kleenex-installatie**. Alle ingeschakelde pollenentiteiten uit die installatie worden automatisch meegenomen, ook soortnamen buiten de vijf oudere soorten. Diagnostische sensoren zoals plaats, coördinaten en datum tellen niet mee.
+5. Zet de vijf oudere dagelijkse pollenbronvelden op **—** om dubbele pollenregels uit verschillende aanbieders te voorkomen. AQI en NL Weather kun je behouden. Eventueel kun je pollen ophalen ook uitschakelen bij Air Quality & Pollen; dit verandert de luchtkwaliteitsmetingen niet.
+6. Exporteer en importeer de HaCasa-configuratie zoals hieronder beschreven. Er is geen toegang tot het Home Assistant-bestandssysteem nodig.
+
+De bridge maakt per groep/soort één sensor, ook als zowel de concentratie als het niveau ingeschakeld is. Een ingeschakelde niveausensor heeft voorrang. Nieuwe ingeschakelde soorten worden lokaal automatisch toegevoegd; uitgeschakelde bronnen verdwijnen uit de actieve export. **Exporteer en importeer opnieuw na wijzigingen aan de soorten**, want HaCasa bewaart een vaste lijst sensor-ID's. De bridge wijzigt geen persoonlijke dashboardinstellingen.
+
+Kleenex levert `low`, `moderate`, `high` en `very-high`. De omzetting is **1, 2, 3, 3**, passend bij de gecontroleerde HaCasa-fork. `low` wordt niet als nul geïnterpreteerd: Kleenex heeft geen aparte klasse voor afwezigheid. Een lage pollenregel kan daardoor ook buiten het seizoen zichtbaar blijven. De oorspronkelijke `ppm`-waarden worden nadrukkelijk niet als `grains/m³` behandeld en niet opnieuw met MeteoSwiss-grenzen geclassificeerd.
+
+De bridge leest de reeds lokaal opgehaalde Kleenex-coordinatorgegevens om ook de providerklasse bij een uitsluitend ingeschakelde concentratiesensor te vinden. Er zijn geen extra pollenverzoeken. Vandaag en morgen worden op datum geselecteerd, niet op lijstpositie; zonder actuele geldige classificatie is de bridge-sensor `unavailable`. Ontbrekende morgeninformatie blijft `null`, geen voorspelde nul. HaCasa toont ontbrekende morgeninformatie mogelijk als nul: dat is een beperking van de fork.
+
+Kleenex is een onofficiële integratie die de providerwebsite/API uitleest. Soorten en dekking verschillen per regio en providerrespons; extra detailentiteiten zijn niet overal beschikbaar. Dit zijn providerverwachtingen, geen door deze bridge vastgestelde lokale metingen. De lokale koppeling is gecontroleerd tegen Kleenex **1.6.7**, commit `e91f107ee03bf4e14aa0b9e4f04f3286deb3f7c5`; veranderingen in diens interne coordinatorformaat kunnen een bridge-update vereisen. De API en locatie-instellingen blijven geheel de verantwoordelijkheid van Kleenex.
+
+### Bestaande bronnen blijven ondersteund
+
 - **AQI:** een bron met `device_class: aqi`, bijvoorbeeld **US AQI (model)** van Air Quality & Pollen. De gecontroleerde fork gebruikt drempels van de Amerikaanse AQI-schaal; kies daarvoor US AQI.
 - **Waarschuwingen:** de NL Weather-tekst-/waarschuwingssensor met een `alerts`-lijst. Kies niet de `weather.*`-entiteit, niveausensor of kaartafbeelding.
 - **Pollen:** voor iedere gewenste soort de dagelijkse **concentratiesensor**, niet een al berekende index. De bron moet `grains/m³`, `pollen_species`, `aggregation: local calendar day mean`, `forecast_date` en `concentration_tomorrow` leveren. Het oudere `state_tomorrow` wordt ook als invoer ondersteund.
 
-Ondersteunde pollensoorten: els, berk, gras, bijvoet en ambrosia. De bronnen kunnen later via **Configureer/Opties** worden aangepast. Iedere bridge-vermelding kan een eigen combinatie bronnen hebben.
+Voor deze oudere concentratieadapter: els, berk, gras, bijvoet en ambrosia. Kleenex is niet tot deze lijst beperkt. De bronnen kunnen later via **Configureer/Opties** worden aangepast. Iedere bridge-vermelding kan een eigen combinatie bronnen hebben.
 
 ## Koppelen aan HaCasa
 
@@ -52,7 +72,7 @@ De uitvoer bevat alleen de ingestelde `outAqi`, `outWarn` en/of `outPollen`-veld
 
 ## Pollen: betekenis en beperkingen
 
-De bridge haalt zelf geen pollen op. Zij zet volledige dagelijkse concentraties voor vandaag en morgen om naar 0–3. De grenzen zijn afgeleid van [MeteoSwiss-daggemiddelden](https://www.meteoswiss.admin.ch/dam/jcr:43b4f361-8bc1-4af7-a232-c126de0f2f80/Belastungsklassen-der-allergenen-Pollenarten_E.pdf):
+De bridge haalt zelf geen pollen op. Alleen voor de oudere concentratieadapter zet zij volledige dagelijkse concentraties voor vandaag en morgen om naar 0–3. De grenzen zijn afgeleid van [MeteoSwiss-daggemiddelden](https://www.meteoswiss.admin.ch/dam/jcr:43b4f361-8bc1-4af7-a232-c126de0f2f80/Belastungsklassen-der-allergenen-Pollenarten_E.pdf); deze gelden niet voor Kleenex:
 
 | Soort | Matig vanaf | Hoog vanaf |
 | --- | --- | --- |

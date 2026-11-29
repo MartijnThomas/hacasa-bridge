@@ -8,6 +8,7 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
 
 from .const import DOMAIN, SPECIES
+from .kleenex import enabled_sources
 
 
 def async_register_services(hass):
@@ -38,6 +39,15 @@ def async_register_services(hass):
             if entity is not None and entity.disabled_by is None:
                 pollen.append(entity_id)
         if pollen:
+            configuration["outPollen"] = pollen
+        if source_entry_id := data.get("kleenex_entry_id"):
+            for key in enabled_sources(hass, source_entry_id):
+                entity_id = registry.async_get_entity_id(
+                    "sensor", DOMAIN, f"{entry.entry_id}_kleenex_{source_entry_id}_{key}"
+                )
+                entity = registry.async_get(entity_id) if entity_id else None
+                if entity is not None and entity.disabled_by is None:
+                    pollen.append(entity_id)
             configuration["outPollen"] = pollen
         return {"configuration": json.dumps(configuration, indent=2)}
 

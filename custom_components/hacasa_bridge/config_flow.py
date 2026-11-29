@@ -9,12 +9,21 @@ from homeassistant.core import callback
 from homeassistant.helpers import entity_registry as er
 
 from .const import DOMAIN, LEGACY_DOMAIN, NAME, SPECIES
+from .kleenex import KLEENEX_DOMAIN
 
 
 def form_schema(hass, current=None, importing=False):
     current = current or {}
     states = hass.states.async_all("sensor")
     schema = {}
+    kleenex_entries = {"": "—"}
+    kleenex_entries.update(
+        {entry.entry_id: entry.title for entry in hass.config_entries.async_entries(KLEENEX_DOMAIN)}
+    )
+    selected_kleenex = current.get("kleenex_entry_id", "")
+    if selected_kleenex:
+        kleenex_entries.setdefault(selected_kleenex, selected_kleenex)
+    schema[vol.Optional("kleenex_entry_id", default=selected_kleenex)] = vol.In(kleenex_entries)
     if importing:
         entries = {"": "—"}
         entries.update(
@@ -95,6 +104,7 @@ class BridgeConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             if not errors and any(
                 data.get(key)
                 for key in (
+                    "kleenex_entry_id",
                     "aqi_source",
                     "warning_source",
                     *(f"pollen_{species}" for species in SPECIES),

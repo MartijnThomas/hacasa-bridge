@@ -9,6 +9,7 @@
           "name": "Naam",
           "aqi_source": "AQI-bronsensor (optioneel)",
           "warning_source": "NL Weather-waarschuwingssensor (optioneel)",
+          "kleenex_entry_id": "Kleenex-installatie (alle ingeschakelde pollensoorten)",
           "pollen_alder": "Pollen els: dagelijkse concentratiesensor",
           "pollen_birch": "Pollen berk: dagelijkse concentratiesensor",
           "pollen_grass": "Pollen gras: dagelijkse concentratiesensor",
@@ -32,6 +33,7 @@
         "data": {
           "aqi_source": "AQI-bronsensor (optioneel)",
           "warning_source": "NL Weather-waarschuwingssensor (optioneel)",
+          "kleenex_entry_id": "Kleenex-installatie (alle ingeschakelde pollensoorten)",
           "pollen_alder": "Pollen els: dagelijkse concentratiesensor",
           "pollen_birch": "Pollen berk: dagelijkse concentratiesensor",
           "pollen_grass": "Pollen gras: dagelijkse concentratiesensor",

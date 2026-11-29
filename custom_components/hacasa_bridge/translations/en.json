@@ -9,6 +9,7 @@
           "name": "Name",
           "aqi_source": "AQI source (optional)",
           "warning_source": "NL Weather warning source (optional)",
+          "kleenex_entry_id": "Kleenex entry (all enabled pollen types)",
           "pollen_alder": "alder pollen: daily concentration source",
           "pollen_birch": "birch pollen: daily concentration source",
           "pollen_grass": "grass pollen: daily concentration source",
@@ -32,6 +33,7 @@
         "data": {
           "aqi_source": "AQI source (optional)",
           "warning_source": "NL Weather warning source (optional)",
+          "kleenex_entry_id": "Kleenex entry (all enabled pollen types)",
           "pollen_alder": "alder pollen: daily concentration source",
           "pollen_birch": "birch pollen: daily concentration source",
           "pollen_grass": "grass pollen: daily concentration source",
