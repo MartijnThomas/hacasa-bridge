@@ -13,6 +13,10 @@ AQI wordt direct uit de bron gebruikt, niet gekopieerd of opnieuw berekend. Een 
 
 ## Installeren en instellen zonder bestanden te uploaden
 
+**Correctie in 2.0.1:** de bridge staat nu als service-integratie geregistreerd, niet als helper. Dat verhelpt het ontbreken op de integratiepagina en in de exportkeuzelijst. Voeg geen extra bridge toe om een lege exportkeuzelijst te omzeilen.
+
+Wil je eerdere dubbele exemplaren opruimen en opnieuw beginnen? Verwijder uitsluitend de oude **HaCasa Bridge**-vermeldingen bij Helpers vóór de update, of onder Integraties na de update/herstart. Verwijder niet Kleenex, ILM Air Quality of NL Weather. Werk daarna bij, herstart, voeg één nieuwe bridge toe en kies je bronnen. Deze handleiding verwijdert zelf geen configuratie of geschiedenis.
+
 1. Installeer **Kleenex Pollen Radar** via HACS en herstart Home Assistant.
 2. Voeg Kleenex toe via **Instellingen → Apparaten & diensten**. Stel daar je eigen regio en plaats/postcode in.
 3. Open het Kleenex-apparaat en schakel de gewenste pollensoorten in. Detailentiteiten zijn standaard uitgeschakeld. De concentratie, het niveau of beide mogen aan staan.

@@ -2,7 +2,9 @@
 
 Getest met Python 3.14 en Home Assistant 2026.10.4, met geblokkeerde netwerktoegang.
 
-**41 tests geslaagd**, **97%** statementdekking. De legacy-waarschuwingsmigratie heeft 100% statementdekking.
+**42 tests geslaagd**. De legacy-waarschuwingsmigratie heeft 100% statementdekking in de eerdere dekkingsrun; de registratiecorrectie is daarnaast functioneel getest.
+
+Een registratieregressietest gebruikt de echte Home Assistant-filterfunctie die de integratie-/exportkeuzelijst voedt. De manifestregistratie is nu `service`: de bridge wordt gevonden met de frontendfilter `device/hub/service` en niet met de helperfilter. Hiermee wordt de concrete oorzaak van de lege exportkeuzelijst afgedekt; uitsluitend server-side exports testen was hiervoor niet voldoende.
 
 Het bronformulier gebruikt expliciete dropdownselectors. Tests controleren de compacte veldvolgorde, afwezigheid van oude pollenconcentratievelden, vertaalbare uitgeschakelde keuze, behoud van bestaande bronnen en normalisatie naar een lege bronwaarde. De Home Assistant-frontendimplementatie bevestigt dat expliciete dropdownmodus geen radiolijst gebruikt en selectoropties op waarde vertaalt; een visuele test in de gebruikersinstallatie blijft nodig na bijwerken/herstarten.
 

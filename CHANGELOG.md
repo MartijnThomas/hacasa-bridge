@@ -2,6 +2,7 @@
 
 ## 2.0.1
 
+- Registratie gecorrigeerd van helper naar service-integratie, zodat de bridge onder Integraties en in de exportkeuzelijst verschijnt.
 - Compacte expliciete keuzelijsten in plaats van uitgerekte radiolijsten.
 - Vertaald ‘Niet gebruiken’ in plaats van een onduidelijk streepje.
 - Logische volgorde: naam bij toevoegen, luchtkwaliteit, weerwaarschuwingen, pollen; optionele legacy-import onderaan.
