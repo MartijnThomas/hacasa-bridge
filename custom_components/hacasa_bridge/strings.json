@@ -1,0 +1,78 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "HaCasa Bridge",
+        "description": "Choose local sources or import an existing Air Quality & Pollen entry. For migration, first update the data integration to 2.0 and restart so existing entity IDs can be preserved. A dash means off. No external APIs are called.",
+        "data": {
+          "legacy_entry_id": "Import existing Air Quality & Pollen entry (optional)",
+          "name": "Name",
+          "aqi_source": "AQI source (optional)",
+          "warning_source": "NL Weather warning source (optional)",
+          "pollen_alder": "alder pollen: daily concentration source",
+          "pollen_birch": "birch pollen: daily concentration source",
+          "pollen_grass": "grass pollen: daily concentration source",
+          "pollen_mugwort": "mugwort pollen: daily concentration source",
+          "pollen_ragweed": "ragweed pollen: daily concentration source"
+        }
+      }
+    },
+    "error": {
+      "no_sources": "Select at least one source sensor or import an enabled source."
+    },
+    "abort": {
+      "already_configured": "This combination is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "HaCasa sources",
+        "description": "Change local sources. AQI is used directly; pollen and KNMI warnings are converted locally for HaCasa.",
+        "data": {
+          "aqi_source": "AQI source (optional)",
+          "warning_source": "NL Weather warning source (optional)",
+          "pollen_alder": "alder pollen: daily concentration source",
+          "pollen_birch": "birch pollen: daily concentration source",
+          "pollen_grass": "grass pollen: daily concentration source",
+          "pollen_mugwort": "mugwort pollen: daily concentration source",
+          "pollen_ragweed": "ragweed pollen: daily concentration source"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "knmi_warnings": {
+        "name": "KNMI warnings for HaCasa"
+      },
+      "pollen_alder_level": {
+        "name": "alder pollen level (model)"
+      },
+      "pollen_birch_level": {
+        "name": "birch pollen level (model)"
+      },
+      "pollen_grass_level": {
+        "name": "grass pollen level (model)"
+      },
+      "pollen_mugwort_level": {
+        "name": "mugwort pollen level (model)"
+      },
+      "pollen_ragweed_level": {
+        "name": "ragweed pollen level (model)"
+      }
+    }
+  },
+  "services": {
+    "export_config": {
+      "name": "Export HaCasa configuration",
+      "description": "Returns JSON for HaCasa Settings > Import using actual entity IDs. Does not change your dashboard.",
+      "fields": {
+        "config_entry_id": {
+          "name": "HaCasa Bridge",
+          "description": "Choose the bridge whose settings you want to export."
+        }
+      }
+    }
+  }
+}

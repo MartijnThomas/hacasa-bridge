@@ -1,0 +1,10 @@
+export_config:
+  name: Export HaCasa configuration
+  description: Returns JSON for HaCasa Settings > Import using actual sensor IDs. Does not change the dashboard.
+  fields:
+    config_entry_id:
+      name: HaCasa Bridge
+      required: true
+      selector:
+        config_entry:
+          integration: hacasa_bridge

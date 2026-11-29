@@ -1,0 +1,12 @@
+{
+  "domain": "hacasa_bridge",
+  "name": "HaCasa Bridge",
+  "codeowners": ["@MartijnThomas"],
+  "config_flow": true,
+  "documentation": "https://github.com/MartijnThomas/hacasa-bridge",
+  "integration_type": "helper",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/MartijnThomas/hacasa-bridge/issues",
+  "requirements": [],
+  "version": "1.0.0"
+}

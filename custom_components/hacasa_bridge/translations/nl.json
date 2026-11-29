@@ -1,0 +1,78 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "HaCasa Bridge",
+        "description": "Kies je lokale bronsensoren of importeer een bestaande Air Quality & Pollen-vermelding. Werk bij migratie eerst de databron bij naar versie 2.0 en herstart; dan kunnen bestaande sensor-ID’s behouden blijven. Een streepje betekent uit. Er worden geen externe API’s aangeroepen.",
+        "data": {
+          "legacy_entry_id": "Bestaande Air Quality & Pollen-installatie importeren (optioneel)",
+          "name": "Naam",
+          "aqi_source": "AQI-bronsensor (optioneel)",
+          "warning_source": "NL Weather-waarschuwingssensor (optioneel)",
+          "pollen_alder": "Pollen els: dagelijkse concentratiesensor",
+          "pollen_birch": "Pollen berk: dagelijkse concentratiesensor",
+          "pollen_grass": "Pollen gras: dagelijkse concentratiesensor",
+          "pollen_mugwort": "Pollen bijvoet: dagelijkse concentratiesensor",
+          "pollen_ragweed": "Pollen ambrosia: dagelijkse concentratiesensor"
+        }
+      }
+    },
+    "error": {
+      "no_sources": "Selecteer minimaal één bronsensor of importeer een ingeschakelde bron."
+    },
+    "abort": {
+      "already_configured": "Deze combinatie is al ingesteld."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "HaCasa-bronnen",
+        "description": "Pas de lokale bronsensoren aan. AQI wordt rechtstreeks gebruikt; pollen en KNMI-waarschuwingen worden lokaal voor HaCasa omgezet.",
+        "data": {
+          "aqi_source": "AQI-bronsensor (optioneel)",
+          "warning_source": "NL Weather-waarschuwingssensor (optioneel)",
+          "pollen_alder": "Pollen els: dagelijkse concentratiesensor",
+          "pollen_birch": "Pollen berk: dagelijkse concentratiesensor",
+          "pollen_grass": "Pollen gras: dagelijkse concentratiesensor",
+          "pollen_mugwort": "Pollen bijvoet: dagelijkse concentratiesensor",
+          "pollen_ragweed": "Pollen ambrosia: dagelijkse concentratiesensor"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "knmi_warnings": {
+        "name": "KNMI-waarschuwingen voor HaCasa"
+      },
+      "pollen_alder_level": {
+        "name": "Pollen els index (model)"
+      },
+      "pollen_birch_level": {
+        "name": "Pollen berk index (model)"
+      },
+      "pollen_grass_level": {
+        "name": "Pollen gras index (model)"
+      },
+      "pollen_mugwort_level": {
+        "name": "Pollen bijvoet index (model)"
+      },
+      "pollen_ragweed_level": {
+        "name": "Pollen ambrosia index (model)"
+      }
+    }
+  },
+  "services": {
+    "export_config": {
+      "name": "HaCasa-configuratie exporteren",
+      "description": "Geeft JSON voor HaCasa Instellingen > Importeren. Gebruikt werkelijke sensor-ID’s en wijzigt je dashboard niet.",
+      "fields": {
+        "config_entry_id": {
+          "name": "HaCasa Bridge",
+          "description": "Kies de brug waarvan je instellingen wilt exporteren."
+        }
+      }
+    }
+  }
+}
