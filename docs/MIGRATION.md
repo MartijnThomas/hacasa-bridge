@@ -1,33 +1,36 @@
-# Migreren van de gecombineerde ILM-integratie
+# Overstappen naar Kleenex als enige pollenbron
 
-Vanaf **Air Quality & Pollen 2.0.0** zitten de databronnen en HaCasa-koppelingen in aparte repositories. De nieuwe bridge behoudt bestaande adapter-ID's wanneer je de import gebruikt.
+Deze handleiding geldt voor **ILM Air Quality 3.0.0** (voorheen Air Quality & Pollen) en **HaCasa Bridge 2.0.0**. De historische repository-URL en het Home Assistant-domein van de luchtkwaliteitsintegratie blijven gelijk.
 
-## Volgorde
+## Volgorde zonder toegang tot het bestandssysteem
 
-1. Voeg `https://github.com/MartijnThomas/hacasa-bridge` als **Integration** toe aan HACS en download de integratie.
-2. Werk de bestaande databron bij naar **Air Quality & Pollen 2.0.0**. De repository heet nu `https://github.com/MartijnThomas/air-quality-pollen`; de oude GitHub-URL verwijst door. Verwijder de bestaande Home Assistant-configuratievermelding niet. Als HACS de nieuwe naam nog niet herkent, controleer/ververs de repositoryinformatie en gebruik de nieuwe URL voor de custom repository.
-3. Herstart Home Assistant. De dataintegratie levert nu alleen meetwaarden, AQI en pollenconcentraties. Oude adapterentiteiten kunnen tijdelijk niet beschikbaar zijn.
-4. Voeg **HaCasa Bridge** toe via **Instellingen → Apparaten & diensten → Integratie toevoegen**.
-5. Selecteer bij **Bestaande Air Quality & Pollen-installatie importeren** je bestaande station/vermelding. Geef de bridge eventueel een naam.
-6. Bevestig. De ingeschakelde bronopties worden overgenomen en oude pollenindex-/waarschuwingsentiteiten worden naar de bridge overgezet.
-7. Controleer de bronnen. Exporteer indien nodig de nieuwe HaCasa-configuratie via `hacasa_bridge.export_config` en importeer deze via HaCasa-instellingen.
+1. Installeer Kleenex Pollen Radar via HACS, herstart en configureer regio en plaats/postcode in Kleenex.
+2. Schakel bij het Kleenex-apparaat alle gewenste detailsoorten in. Concentratie of niveau is voldoende; beide aan levert geen dubbele bridge-sensor.
+3. Werk HaCasa Bridge bij naar 2.0.0 en de luchtkwaliteitsintegratie naar 3.0.0. Herstart Home Assistant. Verwijder je bestaande ILM- of bridge-configuratie niet.
+4. Open **Instellingen → Apparaten & diensten → HaCasa Bridge → Configureer** en kies je Kleenex-installatie. AQI en NL Weather blijven beschikbaar.
+5. Voer **HaCasa Bridge: HaCasa-configuratie exporteren** uit in **Ontwikkelaarstools → Acties**.
+6. Bewaar de JSON uit `configuration` als tekstbestand op je computer. Importeer via **HaCasa → Instellingen → Importeren** en vernieuw Weerinfo.
+7. Controleer eigen automatiseringen en kaarten die nog naar oude pollenconcentraties of pollenindices verwijzen. Kies daarvoor zelf passende nieuwe Kleenex-/bridge-entiteiten.
 
-## Wat blijft behouden?
-
-- De Home Assistant-dataintegratie behoudt het domein `ilm_eindhoven`, de bestaande configuratie, meet-ID's, AQI-ID's en pollenconcentratie-ID's. Alleen de zichtbare integratie- en repositorynaam worden algemener.
-- De bridge migreert geregistreerde oude pollenindex- en waarschuwings-ID's met de daarvoor bedoelde Home Assistant-registerfunctie. Bestaande entity-ID's, eigen namen en gebieden blijven behouden. Geschiedenis blijft via dezelfde entity-ID gekoppeld.
-- Bestaande HaCasa-selecties blijven bruikbaar wanneer zij naar deze behouden ID's verwijzen. De export houdt ook rekening met eerder hernoemde sensoren.
-- Eerder opgeslagen bronopties blijven in de dataconfiguratie bewaard voor deze eenmalige import; ze worden daar niet meer uitgevoerd of aangeboden als nieuwe dashboardfunctionaliteit.
+Als Kleenex al in Bridge 1.1.0 was ingesteld, blijft die selectie behouden. Opnieuw exporteren/importeren verwijdert eventuele oude modelpollenregels uit de HaCasa-selectie.
 
 ## Wat verandert?
 
-- Pollenconcentraties krijgen het algemene attribuut **`concentration_tomorrow`**. `state_tomorrow` met de 0–3-index wordt uitsluitend door HaCasa Bridge gemaakt.
-- De oude actie `ilm_eindhoven.hacasa_pollen_config` vervalt. Gebruik **`hacasa_bridge.export_config`**, waarmee ook AQI en waarschuwingen kunnen worden geëxporteerd.
-- Nieuwe installatie zonder import maakt nieuwe adaptersensoren. Gebruik daarom de import als je oude adaptergeschiedenis en selecties wilt behouden.
-- Lege oude apparaten kunnen in het register achterblijven. Verwijder geen apparaat dat nog meet- of modelsensoren bevat.
+- ILM Air Quality haalt geen pollen meer op. De oude optie `pollen` wordt verwijderd.
+- HaCasa Bridge verwijdert oude `pollen_*`-bronvelden en maakt geen concentratie-afgeleide MeteoSwiss-indices meer.
+- De nieuwe bron is uitsluitend de gekozen Kleenex-installatie. Alle ingeschakelde pollengroepen en detailsoorten worden lokaal ontdekt.
+- Oude pollenentiteiten kunnen als niet-beschikbaar achterblijven. Dat is verwacht, geen mislukte pollenaanvraag.
+- Kleenex-sensoren behouden hun eigen identiteit en geschiedenis; er wordt geen oude modelreeks onder een nieuwe providernaam voortgezet.
+- De bridge-export bevat altijd `outPollen`, ook een lege lijst wanneer geen pollenbron is geselecteerd. Zo kan de import oude selecties wissen.
 
-## Wanneer de migratie wacht
+## Wat blijft behouden?
 
-Als de oude adapterentiteiten nog actief geladen zijn, wacht de bridge met instellen. Installeer eerst Air Quality & Pollen 2.0.0 en herstart volledig. De bridge verplaatst geen actieve sensoren onder een nog draaiende oude integratie vandaan.
+ILM-stationkeuze, configuratie-ID's, meetentiteiten, US AQI-ID's en NL Weather-koppelingen blijven behouden. Reeds bestaande Kleenex-bridge-ID's uit 1.1.0 veranderen niet. Er worden geen recordergegevens of oude registryvermeldingen automatisch verwijderd; normale bewaartermijnen van Home Assistant blijven gelden.
 
-Als de databronnen niet ingeschakeld zijn, worden ze niet automatisch ingeschakeld door de bridge. Activeer AQI/pollen eerst bij de databron of kies handmatig andere compatibele bronnen. Er worden geen dashboards of configuratiebestanden stilzwijgend aangepast.
+Verwijder geen volledig apparaat dat nog actieve luchtkwaliteits-, AQI- of waarschuwingsentiteiten bevat. Je kunt oude losse pollenentiteiten na controle handmatig opruimen; dat is niet nodig om de nieuwe bron te gebruiken.
+
+## Import uit de oude gecombineerde ILM-installatie
+
+Heb je nog geen bridge, voeg die toe en kies optioneel je bestaande ILM-installatie bij de import. Alleen ingestelde AQI-/NL Weather-bronnen worden nog overgenomen. Kies Kleenex afzonderlijk voor pollen. Oude waarschuwingentiteiten worden alleen verplaatst als ze niet meer actief onder de oude integratie geladen zijn; werk daarom eerst de databron bij en herstart.
+
+De bridge zet een nieuwe provider nooit stilzwijgend op een oude pollen-ID. Een automatische één-op-éénmigratie zou verschillende eenheden, classificaties en gegevensbronnen ten onrechte als dezelfde meetreeks behandelen.

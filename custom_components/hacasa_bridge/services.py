@@ -7,7 +7,7 @@ from homeassistant.core import SupportsResponse
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
 
-from .const import DOMAIN, SPECIES
+from .const import DOMAIN
 from .kleenex import enabled_sources
 
 
@@ -29,17 +29,6 @@ def async_register_services(hass):
             if entity is not None and entity.disabled_by is None:
                 configuration["outWarn"] = entity_id
         pollen = []
-        for species in SPECIES:
-            if not data.get(f"pollen_{species}"):
-                continue
-            entity_id = registry.async_get_entity_id(
-                "sensor", DOMAIN, f"{entry.entry_id}_pollen_{species}_level"
-            )
-            entity = registry.async_get(entity_id) if entity_id else None
-            if entity is not None and entity.disabled_by is None:
-                pollen.append(entity_id)
-        if pollen:
-            configuration["outPollen"] = pollen
         if source_entry_id := data.get("kleenex_entry_id"):
             for key in enabled_sources(hass, source_entry_id):
                 entity_id = registry.async_get_entity_id(
@@ -48,7 +37,7 @@ def async_register_services(hass):
                 entity = registry.async_get(entity_id) if entity_id else None
                 if entity is not None and entity.disabled_by is None:
                     pollen.append(entity_id)
-            configuration["outPollen"] = pollen
+        configuration["outPollen"] = pollen
         return {"configuration": json.dumps(configuration, indent=2)}
 
     hass.services.async_register(

@@ -3,18 +3,13 @@
     "step": {
       "user": {
         "title": "HaCasa Bridge",
-        "description": "Kies je lokale bronsensoren of importeer een bestaande Air Quality & Pollen-vermelding. Werk bij migratie eerst de databron bij naar versie 2.0 en herstart; dan kunnen bestaande sensor-ID’s behouden blijven. Een streepje betekent uit. Er worden geen externe API’s aangeroepen.",
+        "description": "Kies lokale AQI-/NL Weather-bronnen en optioneel een Kleenex-installatie voor alle ingeschakelde pollensoorten. De oude concentratieadapter is verwijderd. Een streepje betekent uit. De bridge haalt zelf geen externe gegevens op.",
         "data": {
-          "legacy_entry_id": "Bestaande Air Quality & Pollen-installatie importeren (optioneel)",
+          "legacy_entry_id": "Bestaande ILM-luchtkwaliteit/waarschuwingen importeren (optioneel)",
           "name": "Naam",
           "aqi_source": "AQI-bronsensor (optioneel)",
           "warning_source": "NL Weather-waarschuwingssensor (optioneel)",
-          "kleenex_entry_id": "Kleenex-installatie (alle ingeschakelde pollensoorten)",
-          "pollen_alder": "Pollen els: dagelijkse concentratiesensor",
-          "pollen_birch": "Pollen berk: dagelijkse concentratiesensor",
-          "pollen_grass": "Pollen gras: dagelijkse concentratiesensor",
-          "pollen_mugwort": "Pollen bijvoet: dagelijkse concentratiesensor",
-          "pollen_ragweed": "Pollen ambrosia: dagelijkse concentratiesensor"
+          "kleenex_entry_id": "Kleenex-installatie (alle ingeschakelde pollensoorten)"
         }
       }
     },
@@ -29,16 +24,11 @@
     "step": {
       "init": {
         "title": "HaCasa-bronnen",
-        "description": "Pas de lokale bronsensoren aan. AQI wordt rechtstreeks gebruikt; pollen en KNMI-waarschuwingen worden lokaal voor HaCasa omgezet.",
+        "description": "Kies lokale AQI-/NL Weather-bronnen en optioneel een Kleenex-installatie voor alle ingeschakelde pollensoorten. De oude concentratieadapter is verwijderd. Een streepje betekent uit. De bridge haalt zelf geen externe gegevens op.",
         "data": {
           "aqi_source": "AQI-bronsensor (optioneel)",
           "warning_source": "NL Weather-waarschuwingssensor (optioneel)",
-          "kleenex_entry_id": "Kleenex-installatie (alle ingeschakelde pollensoorten)",
-          "pollen_alder": "Pollen els: dagelijkse concentratiesensor",
-          "pollen_birch": "Pollen berk: dagelijkse concentratiesensor",
-          "pollen_grass": "Pollen gras: dagelijkse concentratiesensor",
-          "pollen_mugwort": "Pollen bijvoet: dagelijkse concentratiesensor",
-          "pollen_ragweed": "Pollen ambrosia: dagelijkse concentratiesensor"
+          "kleenex_entry_id": "Kleenex-installatie (alle ingeschakelde pollensoorten)"
         }
       }
     }
@@ -47,21 +37,6 @@
     "sensor": {
       "knmi_warnings": {
         "name": "KNMI-waarschuwingen voor HaCasa"
-      },
-      "pollen_alder_level": {
-        "name": "Pollen els index (model)"
-      },
-      "pollen_birch_level": {
-        "name": "Pollen berk index (model)"
-      },
-      "pollen_grass_level": {
-        "name": "Pollen gras index (model)"
-      },
-      "pollen_mugwort_level": {
-        "name": "Pollen bijvoet index (model)"
-      },
-      "pollen_ragweed_level": {
-        "name": "Pollen ambrosia index (model)"
       }
     }
   },

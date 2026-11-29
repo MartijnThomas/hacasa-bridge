@@ -34,3 +34,18 @@ async def async_unload_entry(hass, entry):
 
 async def async_reload_entry(hass, entry):
     await hass.config_entries.async_reload(entry.entry_id)
+
+
+async def async_migrate_entry(hass, entry):
+    if entry.version > 2:
+        return False
+    if entry.version < 2:
+        hass.config_entries.async_update_entry(
+            entry,
+            data={key: value for key, value in entry.data.items() if not key.startswith("pollen_")},
+            options={
+                key: value for key, value in entry.options.items() if not key.startswith("pollen_")
+            },
+            version=2,
+        )
+    return True

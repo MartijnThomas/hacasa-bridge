@@ -5,7 +5,7 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity import entity_sources
 
-from .const import DOMAIN, LEGACY_DOMAIN, SPECIES
+from .const import DOMAIN, LEGACY_DOMAIN
 
 
 def async_migrate_legacy_entities(hass, entry):
@@ -14,11 +14,7 @@ def async_migrate_legacy_entities(hass, entry):
     if not legacy_id or not station:
         return
     registry = er.async_get(hass)
-    mappings = {
-        f"{station}_pollen_{species}_level": f"{entry.entry_id}_pollen_{species}_level"
-        for species in SPECIES
-        if entry.data.get(f"pollen_{species}")
-    }
+    mappings = {}
     if entry.data.get("warning_source"):
         mappings[f"{station}_nl_weather_warnings"] = f"{entry.entry_id}_nl_weather_warnings"
     pending = [
@@ -28,7 +24,7 @@ def async_migrate_legacy_entities(hass, entry):
     ]
     if any(entity.entity_id in entity_sources(hass) for entity in pending):
         raise ConfigEntryNotReady(
-            "Update Air Quality & Pollen to 2.0 and restart before migrating HaCasa sensors"
+            "Update ILM Air Quality to 3.0 and restart before migrating HaCasa sensors"
         )
     devices = dr.async_get(hass)
     for entity in pending:

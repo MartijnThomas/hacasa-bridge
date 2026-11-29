@@ -8,7 +8,7 @@ from homeassistant import config_entries
 from homeassistant.core import callback
 from homeassistant.helpers import entity_registry as er
 
-from .const import DOMAIN, LEGACY_DOMAIN, NAME, SPECIES
+from .const import DOMAIN, LEGACY_DOMAIN, NAME
 from .kleenex import KLEENEX_DOMAIN
 
 
@@ -34,19 +34,14 @@ def form_schema(hass, current=None, importing=False):
         )
         schema[vol.Optional("legacy_entry_id", default="")] = vol.In(entries)
         schema[vol.Optional("name", default=NAME)] = str
-    for key in ("aqi_source", "warning_source", *(f"pollen_{species}" for species in SPECIES)):
+    for key in ("aqi_source", "warning_source"):
         choices = {"": "—"}
         for state in states:
             attributes = state.attributes
             if key == "aqi_source":
                 match = attributes.get("device_class") == "aqi"
-            elif key == "warning_source":
-                match = "alerts" in attributes
             else:
-                match = (
-                    attributes.get("pollen_species") == key.removeprefix("pollen_")
-                    and attributes.get("unit_of_measurement") == "grains/m³"
-                )
+                match = "alerts" in attributes
             if match:
                 choices[state.entity_id] = state.name
         selected = current.get(key, "")
@@ -57,7 +52,7 @@ def form_schema(hass, current=None, importing=False):
 
 
 class BridgeConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
-    VERSION = 1
+    VERSION = 2
 
     async def async_step_user(self, user_input=None):
         errors = {}
@@ -86,28 +81,12 @@ class BridgeConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                         )
                         or ""
                     )
-                    for species in SPECIES:
-                        key = f"pollen_{species}"
-                        data[key] = (
-                            data.get(key)
-                            or (
-                                registry.async_get_entity_id(
-                                    "sensor",
-                                    LEGACY_DOMAIN,
-                                    f"{station}_pollen_{species}_concentration",
-                                )
-                                if old.options.get("pollen", False)
-                                else ""
-                            )
-                            or ""
-                        )
             if not errors and any(
                 data.get(key)
                 for key in (
                     "kleenex_entry_id",
                     "aqi_source",
                     "warning_source",
-                    *(f"pollen_{species}" for species in SPECIES),
                 )
             ):
                 unique = hashlib.sha256(

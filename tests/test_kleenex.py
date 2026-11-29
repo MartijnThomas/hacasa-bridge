@@ -141,6 +141,7 @@ async def test_source_rename_and_removal(hass, entry, kleenex):
     hass.config_entries.async_update_entry(entry, data={"kleenex_entry_id": source.entry_id})
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
+
     registry = er.async_get(hass)
     adapter_id = registry.async_get_entity_id(
         "sensor", DOMAIN, f"{entry.entry_id}_kleenex_{source.entry_id}_trees"
@@ -230,5 +231,42 @@ async def test_setup_export_updates_and_enable_disable(hass, entry, kleenex):
     hass.states.async_set(detail.entity_id, "unavailable")
     await hass.async_block_till_done()
     assert hass.states.get("sensor.custom_pollen_name").state == "unavailable"
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    await hass.async_block_till_done()
+
+
+async def test_all_groups_and_arbitrary_enabled_detail_species_exported(hass, entry, kleenex):
+    source, coordinator = kleenex
+    expected = set()
+    registry = er.async_get(hass)
+    for group in ("trees", "grass", "weeds"):
+        details = []
+        for name in ("Synthetic-A", "Synthetic B"):
+            details.append({"name": name, "level": "moderate"})
+            register(hass, source, f"{group}_details-{name}-value")
+            register(hass, source, f"{group}_details-{name}-level")
+        for day in coordinator.data["pollen"]:
+            day[f"{group}_details"] = details
+    hass.config_entries.async_update_entry(entry, data={"kleenex_entry_id": source.entry_id})
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    for group in ("trees", "grass", "weeds"):
+        for name in ("Synthetic-A", "Synthetic B"):
+            entity_id = registry.async_get_entity_id(
+                "sensor",
+                DOMAIN,
+                f"{entry.entry_id}_kleenex_{source.entry_id}_{group}_details-{name}",
+            )
+            expected.add(entity_id)
+            assert hass.states.get(entity_id).state == "2"
+    response = await hass.services.async_call(
+        DOMAIN,
+        "export_config",
+        {"config_entry_id": entry.entry_id},
+        blocking=True,
+        return_response=True,
+    )
+    assert set(json.loads(response["configuration"])["outPollen"]) == expected
+    assert len(expected) == 6
     assert await hass.config_entries.async_unload(entry.entry_id)
     await hass.async_block_till_done()

@@ -1,5 +1,13 @@
 # Wijzigingen
 
+## 2.0.0
+
+- Kleenex is de enige pollenbron; dagelijkse concentratieadapter, vijf oude bronvelden en MeteoSwiss-classificatie verwijderd.
+- Alle ingeschakelde Kleenex-detailsoorten binnen bomen, grassen en kruiden blijven dynamisch ondersteund, zonder soortenwhitelist.
+- Configuratiemigratie verwijdert oude pollenvelden maar behoudt Kleenex, AQI en NL Weather.
+- Export bevat altijd outPollen (eventueel leeg) om oude HaCasa-selecties te vervangen.
+- Bestaande Kleenex-ID's blijven gelijk; oude modelhistorie wordt niet stilzwijgend hernoemd of gewist.
+
 ## 1.1.0
 
 - Optionele Kleenex-installatie kiezen; automatisch alle ingeschakelde pollengroepen en detailsoorten lokaal koppelen.

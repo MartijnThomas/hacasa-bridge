@@ -1,100 +1,67 @@
 # HaCasa Bridge
 
-Een zelfstandige Home Assistant-integratie voor lokale koppelingen met HaCasa Nova en de fork `coasting24/HaCasa` (`fork-improvements`). Geen externe API, API-sleutels of eigen weerservice.
+Lokale koppeling voor HaCasa Nova en de fork `coasting24/HaCasa`, branch `fork-improvements`. **Versie 2.0.0: Kleenex is de enige pollenbron.** De oude concentratieadapter en MeteoSwiss-afleiding zijn verwijderd. De bridge doet geen externe API-verzoeken.
 
-**Versie 1.1.0.** De databronnen blijven in hun eigen integraties:
-
-| Verantwoordelijkheid | Integratie |
+| Gegevens | Bron |
 | --- | --- |
-| ILM-fijnstof, NO₂ en UFP | [Air Quality & Pollen](https://github.com/MartijnThomas/air-quality-pollen) |
-| Open-Meteo/CAMS AQI en pollenconcentraties | Air Quality & Pollen |
-| Uitgebreide pollenvoorspelling en soortspecifieke risiconiveaus | [Kleenex Pollen Radar / Scottex](https://github.com/MarcoGos/kleenex_pollenradar) |
-| Officiële KNMI-waarschuwingen en weersverwachting | [NL Weather](https://github.com/PaulVanSchayck/ha-nl-weather) |
-| Pollenindices 0–3, waarschuwingenformaat en HaCasa-export | **HaCasa Bridge** |
+| Luchtkwaliteitsmetingen en optionele US AQI | [ILM Air Quality](https://github.com/MartijnThomas/air-quality-pollen) |
+| Pollenvoorspellingen en risiconiveaus | [Kleenex Pollen Radar / Scottex](https://github.com/MarcoGos/kleenex_pollenradar) |
+| Weer en officiële KNMI-waarschuwingen | [NL Weather](https://github.com/PaulVanSchayck/ha-nl-weather) |
+| Omzetting pollen/waarschuwingen naar HaCasa en configuratie-export | HaCasa Bridge |
 
-Gestandaardiseerde AQI wordt rechtstreeks uit de bron gebruikt, zonder extra AQI-kopie of berekening. De bridge kan ook worden geïnstalleerd zonder Air Quality & Pollen, bijvoorbeeld uitsluitend voor NL Weather-waarschuwingen.
+AQI wordt direct uit de bron gebruikt, niet gekopieerd of opnieuw berekend. Een installatie kan alleen pollen, alleen waarschuwingen of een combinatie bevatten; ILM Air Quality is niet verplicht voor Kleenex.
 
-## Installeren via HACS
+## Installeren en instellen zonder bestanden te uploaden
 
-1. Open **HACS → menu → Custom repositories**.
-2. Voeg `https://github.com/MartijnThomas/hacasa-bridge` toe, categorie **Integration**.
-3. Download **HaCasa Bridge** en herstart Home Assistant.
-4. Open **Instellingen → Apparaten & diensten → Integratie toevoegen → HaCasa Bridge**.
-5. Kies bestaande lokale bronsensoren of importeer een bestaande Air Quality & Pollen-vermelding. Een streepje betekent uit.
+1. Installeer **Kleenex Pollen Radar** via HACS en herstart Home Assistant.
+2. Voeg Kleenex toe via **Instellingen → Apparaten & diensten**. Stel daar je eigen regio en plaats/postcode in.
+3. Open het Kleenex-apparaat en schakel de gewenste pollensoorten in. Detailentiteiten zijn standaard uitgeschakeld. De concentratie, het niveau of beide mogen aan staan.
+4. Voeg `https://github.com/MartijnThomas/hacasa-bridge` toe bij **HACS → Custom repositories**, categorie **Integration**. Download/update **HaCasa Bridge 2.0.0** en herstart.
+5. Voeg HaCasa Bridge toe of open **Configureer** bij de bestaande bridge. Kies de **Kleenex-installatie**. Kies eventueel ook een US AQI-bronsensor en de NL Weather-tekst-/waarschuwingssensor met `alerts`.
+6. Open **Ontwikkelaarstools → Acties → HaCasa Bridge: HaCasa-configuratie exporteren** en selecteer je bridge.
+7. Bewaar de JSON-tekst uit het antwoordveld `configuration` als `hacasa-settings.json` op je computer.
+8. Open **HaCasa → Instellingen → Importeren**, kies het bestand en selecteer de weerkaart **Weerinfo**. Vernieuw de pagina.
 
-Home Assistant 2026.10.0 of nieuwer is vereist. Dit is een HACS custom repository; een officiële HACS-listing is niet aangevraagd.
+Dit is een browserimport: geen toegang tot het Home Assistant-bestandssysteem nodig. Minimum: Home Assistant 2026.10.0. HaCasa Bridge is een HACS custom repository, geen officiële HACS-listing.
 
-## Overstappen van ILM-versie 1.x
+## Alle ingeschakelde pollensoorten
 
-**Verwijder je bestaande ILM-integratie of sensoren niet.** Volg [de migratiehandleiding](docs/MIGRATION.md). De oude GitHub-repository `ilm-eindhoven` heet nu `air-quality-pollen`; het Home Assistant-domein van de databron blijft bewust gelijk.
+De bridge ontdekt **alle ingeschakelde pollenentiteiten van de gekozen Kleenex-installatie** uit de Home Assistant entity registry:
 
-Na bijwerken van de databron naar **2.0.0** en herstarten kun je in de bridge de bestaande vermelding importeren. Dan worden de oude pollenindex- en waarschuwingsentiteiten via Home Assistants entity registry naar deze integratie overgezet, met behoud van hun entity-ID en daarmee hun bestaande geschiedenisverwijzing. Eigen namen en gebiedstoewijzingen worden behouden. De migratie weigert nog geladen oude adapters te verplaatsen: werk eerst de bron bij en herstart.
+- De groepen bomen, grassen en kruiden.
+- Alle door Kleenex aangemaakte detailsoorten binnen die groepen, ongeacht de soortnaam. Er is geen lijst beperkt tot els, berk, gras, bijvoet en ambrosia.
+- Concentratie- en niveauparen leveren samen één HaCasa-sensor. Een ingeschakelde niveausensor heeft voorrang; een uitsluitend ingeschakelde concentratiesensor werkt ook via de lokaal opgehaalde providerklasse.
+- Plaats-, coördinaten-, datum- en andere diagnostische sensoren worden niet geëxporteerd. Uitgeschakelde bronnen tellen niet mee.
+- In-/uitschakelen, hernoemen en verwijderen van bronnen wordt lokaal automatisch verwerkt. **Exporteer en importeer opnieuw na het wijzigen van soorten**, omdat HaCasa een vaste lijst sensor-ID's bewaart.
 
-## Welke sensoren kiezen?
+De bridge voegt geen soorten toe die Kleenex zelf niet levert. Beschikbare soorten verschillen per regio en providerrespons. Schakel de gewenste detailentiteiten eerst in bij Kleenex; niet alleen de drie groepssensoren.
 
-### Aanbevolen voor pollen: Kleenex
+## Betekenis van de waarden
 
-1. Zoek **Kleenex Pollen Radar** in HACS, installeer en herstart Home Assistant.
-2. Voeg **Kleenex Pollen Radar** toe via **Instellingen → Apparaten & diensten**. Stel daar zelf je regio en plaats/postcode in; deze gegevens horen niet in deze repository.
-3. Open het Kleenex-apparaat en schakel de gewenste pollensoorten in. Detailentiteiten zijn standaard uitgeschakeld. Je mag de concentratie, het niveau of beide aanzetten; één ingeschakelde variant is voldoende.
-4. Werk **HaCasa Bridge** bij naar **1.1.0** en herstart. Open **Configureer** bij je bestaande bridge of voeg een nieuwe toe. Selecteer de gewenste **Kleenex-installatie**. Alle ingeschakelde pollenentiteiten uit die installatie worden automatisch meegenomen, ook soortnamen buiten de vijf oudere soorten. Diagnostische sensoren zoals plaats, coördinaten en datum tellen niet mee.
-5. Zet de vijf oudere dagelijkse pollenbronvelden op **—** om dubbele pollenregels uit verschillende aanbieders te voorkomen. AQI en NL Weather kun je behouden. Eventueel kun je pollen ophalen ook uitschakelen bij Air Quality & Pollen; dit verandert de luchtkwaliteitsmetingen niet.
-6. Exporteer en importeer de HaCasa-configuratie zoals hieronder beschreven. Er is geen toegang tot het Home Assistant-bestandssysteem nodig.
+De providerklassen worden vertaald naar de gecontroleerde HaCasa-schaal: **low → 1, moderate → 2, high / very-high → 3**. Kleenex heeft geen aparte afwezigheidsklasse. Daarom is 'laag' niet hetzelfde als nul; een lage pollenregel kan ook buiten het seizoen zichtbaar blijven.
 
-De bridge maakt per groep/soort één sensor, ook als zowel de concentratie als het niveau ingeschakeld is. Een ingeschakelde niveausensor heeft voorrang. Nieuwe ingeschakelde soorten worden lokaal automatisch toegevoegd; uitgeschakelde bronnen verdwijnen uit de actieve export. **Exporteer en importeer opnieuw na wijzigingen aan de soorten**, want HaCasa bewaart een vaste lijst sensor-ID's. De bridge wijzigt geen persoonlijke dashboardinstellingen.
+De oorspronkelijke `ppm`-waarden worden niet geïnterpreteerd als `grains/m³` en niet met eigen concentratiegrenzen opnieuw ingedeeld. De bridge gebruikt alleen de providerclassificatie; geen MeteoSwiss-afleiding, tweede pollenprovider of extra netwerkverzoek.
 
-Kleenex levert `low`, `moderate`, `high` en `very-high`. De omzetting is **1, 2, 3, 3**, passend bij de gecontroleerde HaCasa-fork. `low` wordt niet als nul geïnterpreteerd: Kleenex heeft geen aparte klasse voor afwezigheid. Een lage pollenregel kan daardoor ook buiten het seizoen zichtbaar blijven. De oorspronkelijke `ppm`-waarden worden nadrukkelijk niet als `grains/m³` behandeld en niet opnieuw met MeteoSwiss-grenzen geclassificeerd.
+Vandaag en morgen worden op kalenderdatum geselecteerd in de Home Assistant-tijdzone. Zonder geldige actuele classificatie is de sensor `unavailable`, niet nul. Ontbrekende morgeninformatie blijft `null`. De HaCasa-fork kan een ontbrekende morgenwaarde als nul tonen; dat is een beperking van die fork.
 
-De bridge leest de reeds lokaal opgehaalde Kleenex-coordinatorgegevens om ook de providerklasse bij een uitsluitend ingeschakelde concentratiesensor te vinden. Er zijn geen extra pollenverzoeken. Vandaag en morgen worden op datum geselecteerd, niet op lijstpositie; zonder actuele geldige classificatie is de bridge-sensor `unavailable`. Ontbrekende morgeninformatie blijft `null`, geen voorspelde nul. HaCasa toont ontbrekende morgeninformatie mogelijk als nul: dat is een beperking van de fork.
+Dit zijn providerverwachtingen, geen door de bridge vastgestelde lokale metingen of officiële KNMI-pollenwaarschuwingen. Kleenex is een onofficiële integratie voor de providerwebsite/API. De koppeling leest diens bestaande lokale coordinatorgegevens en is gecontroleerd tegen versie **1.6.7**, commit `e91f107ee03bf4e14aa0b9e4f04f3286deb3f7c5`. Een wijziging in dat interne formaat kan een bridge-update vereisen.
 
-Kleenex is een onofficiële integratie die de providerwebsite/API uitleest. Soorten en dekking verschillen per regio en providerrespons; extra detailentiteiten zijn niet overal beschikbaar. Dit zijn providerverwachtingen, geen door deze bridge vastgestelde lokale metingen. De lokale koppeling is gecontroleerd tegen Kleenex **1.6.7**, commit `e91f107ee03bf4e14aa0b9e4f04f3286deb3f7c5`; veranderingen in diens interne coordinatorformaat kunnen een bridge-update vereisen. De API en locatie-instellingen blijven geheel de verantwoordelijkheid van Kleenex.
+## Overstappen van oudere versies
 
-### Bestaande bronnen blijven ondersteund
+Volg [de migratiehandleiding](docs/MIGRATION.md). Bestaande Kleenex-bridge-ID's, AQI-selecties en NL Weather-koppelingen blijven behouden. Oude concentratiebronvelden worden verwijderd; de bijbehorende oude pollenindices stoppen met bijwerken. Geen automatische omzetting van oude modelhistorie naar Kleenex en geen verwijdering van recorderdata of registryvermeldingen.
 
-- **AQI:** een bron met `device_class: aqi`, bijvoorbeeld **US AQI (model)** van Air Quality & Pollen. De gecontroleerde fork gebruikt drempels van de Amerikaanse AQI-schaal; kies daarvoor US AQI.
-- **Waarschuwingen:** de NL Weather-tekst-/waarschuwingssensor met een `alerts`-lijst. Kies niet de `weather.*`-entiteit, niveausensor of kaartafbeelding.
-- **Pollen:** voor iedere gewenste soort de dagelijkse **concentratiesensor**, niet een al berekende index. De bron moet `grains/m³`, `pollen_species`, `aggregation: local calendar day mean`, `forecast_date` en `concentration_tomorrow` leveren. Het oudere `state_tomorrow` wordt ook als invoer ondersteund.
+De export stuurt altijd `outPollen` mee, ook als lege lijst. Na import worden oude pollenkeuzes vervangen. Bestaande AQI- en waarschuwingsselecties worden alleen meegestuurd als ze zijn ingesteld. Hernoemde adapter-ID's worden correct geëxporteerd. De export wijzigt geen dashboard: HaCasa bewaart instellingen per gebruiker.
 
-Voor deze oudere concentratieadapter: els, berk, gras, bijvoet en ambrosia. Kleenex is niet tot deze lijst beperkt. De bronnen kunnen later via **Configureer/Opties** worden aangepast. Iedere bridge-vermelding kan een eigen combinatie bronnen hebben.
+## Weerwaarschuwingen
 
-## Koppelen aan HaCasa
+Kies de NL Weather-sensor met een `alerts`-lijst, niet de `weather.*`-entiteit of kaartafbeelding. De bridge zet deze om naar `warning_count` en `warning_N_*`, met behoud van geel/oranje/rood, teksten en begin/eindtijd. Verlopen items verdwijnen uiterlijk bij de volgende minuutcontrole. Bronfouten worden niet gepresenteerd als 'geen waarschuwingen'.
 
-Voor alleen luchtkwaliteit of waarschuwingen kun je in HaCasa rechtstreeks de AQI-bron en de nieuwe bridge-waarschuwingssensor kiezen bij **Weerinfo: luchtkwaliteit** en **Weerinfo: waarschuwingen**.
-
-Voor pollen of om alles in één keer in te stellen:
-
-1. Open **Ontwikkelaarstools → Acties**.
-2. Kies **HaCasa Bridge: HaCasa-configuratie exporteren** (`hacasa_bridge.export_config`) en selecteer je bridge-vermelding.
-3. Bewaar de JSON-tekst uit het antwoordveld **`configuration`** als een gewoon tekstbestand `hacasa-settings.json` op je computer.
-4. Open **HaCasa → Instellingen → Importeren** en selecteer dat bestand. Kies de weerkaart **Weerinfo** en vernieuw de pagina.
-
-De uitvoer bevat alleen de ingestelde `outAqi`, `outWarn` en/of `outPollen`-velden, met de werkelijke sensor-ID's, ook na hernoemen. De export verandert zelf geen dashboardinstellingen. HaCasa voegt de import samen met bestaande instellingen; alleen de meegestuurde selecties worden vervangen. Het is een browserimport, geen toegang tot het Home Assistant-bestandssysteem. Instellingen worden per HaCasa-gebruiker bewaard.
-
-## Pollen: betekenis en beperkingen
-
-De bridge haalt zelf geen pollen op. Alleen voor de oudere concentratieadapter zet zij volledige dagelijkse concentraties voor vandaag en morgen om naar 0–3. De grenzen zijn afgeleid van [MeteoSwiss-daggemiddelden](https://www.meteoswiss.admin.ch/dam/jcr:43b4f361-8bc1-4af7-a232-c126de0f2f80/Belastungsklassen-der-allergenen-Pollenarten_E.pdf); deze gelden niet voor Kleenex:
-
-| Soort | Matig vanaf | Hoog vanaf |
-| --- | --- | --- |
-| Els / berk | 11 | 70 |
-| Gras | 20 | 50 |
-| Bijvoet | 6 | 15 |
-| Ambrosia | 6 | 11 |
-
-Waarden zijn gemiddelde pollenkorrels per m³ per lokale kalenderdag. Nul geeft index 0; positief onder de eerste grens geeft 1; vanaf de eerste grens 2; vanaf de tweede grens 3. MeteoSwiss-klassen hoog en zeer hoog zijn samengevoegd voor de HaCasa-weergave. Dit is een dashboardafleiding, geen officiële DWD- of Nederlandse gezondheidsindex.
-
-De bronvermelding en het onderscheid tussen modeldata en metingen worden behouden. Ontbrekende morgenwaarden, verkeerde eenheden, een verkeerde soort of een verlopen dag leveren `unavailable`, geen nul. Bij nul voor vandaag én morgen verbergt de fork de pollenregel bewust.
-
-## Waarschuwingen
-
-De bridge zet NL Weather-`alerts` om naar `warning_count` en `warning_N_*`, met behoud van geel/oranje/rood, tekst en begin/eindtijd. Verlopen items worden uiterlijk bij de volgende minuutcontrole verwijderd. Een onbeschikbare of ongeldige bron wordt geen vals bericht dat er geen waarschuwingen zijn.
-
-NL Weather bepaalt de locatie en actieve periode. De kaart kan ook andere gebieden of toekomstige waarschuwingen tonen; die hoeven niet in de lokale tekstsensor te staan. De bridge breidt de waarschuwingen niet zelf uit naar andere locaties of periodes.
+NL Weather bepaalt locatie en periode; de bridge haalt geen andere KNMI-gebieden of periodes op. Oude nog niet geladen waarschuwingsentiteiten kunnen bij import met behoud van ID, eigen naam en gebied worden overgezet. Die legacy-import importeert geen oude pollenbron meer.
 
 ## Privacy, tests en licentie
 
-Alle verwerking gebeurt lokaal in Home Assistant. Geen netwerkverzoeken, API-sleutels, hardgecodeerde locatie of persoonlijke sensor-ID's in deze repository. Diagnostiek bevat alleen welke soorten koppelingen zijn ingesteld, zonder bron-ID's.
+Alle omzetting gebeurt lokaal. Geen API-sleutels, eigen pollen-API, hardgecodeerd woonadres of persoonlijke coördinaten. Locatie-instellingen en externe aanvragen blijven bij Kleenex, NL Weather en de gekozen AQI-bron. Diagnostiek bevat alleen ingestelde koppelingstypen en aantallen, geen bron-ID's, soortnamen uit de providerrespons of locatiegegevens.
 
-De tests blokkeren het netwerk en controleren bronformaten, storingen, herstel, export, opties en migratie van bestaande entity-ID's, namen en gebieden. Beide repositories hebben eigen CI met tests, hassfest en HACS-validatie. De Brands-controle is voor custom-repositoryontwikkeling overgeslagen; officiële HACS-opname is een apart traject.
+Tests blokkeren het netwerk en controleren alle groepen en dynamische detailsoorten, classificaties, actualiteit, bronstoringen, registrywijzigingen, export, configuratiemigratie en behoud van bestaande waarschuwingen. Zie [testverslag](docs/TEST_REPORT.md). CI bevat tests, lint, opmaakcontrole, hassfest en HACS-validatie. Officiële HACS-opname/Brands is niet aangevraagd.
 
-Code: [MIT](LICENSE). De waarschuwingen blijven KNMI-data via NL Weather (CC BY 4.0); modeldata behouden de bronvermelding van de geselecteerde integratie. De pollenclassificatie is aangepast op basis van MeteoSwiss. Er is geen officiële affiliatie met HaCasa, KNMI, MeteoSwiss of Home Assistant.
+Code: [MIT](LICENSE). Bronvermelding blijft behouden. Er is geen officiële affiliatie met Kleenex, Scottex, HaCasa, KNMI of Home Assistant.

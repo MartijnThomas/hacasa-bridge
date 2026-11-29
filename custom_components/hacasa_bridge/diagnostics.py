@@ -1,6 +1,6 @@
 """Diagnostic status without sensor IDs or personal configuration."""
 
-from .const import SPECIES
+from .kleenex import enabled_sources
 
 
 async def async_get_config_entry_diagnostics(hass, entry):
@@ -8,7 +8,9 @@ async def async_get_config_entry_diagnostics(hass, entry):
     return {
         "aqi_configured": bool(data.get("aqi_source")),
         "warnings_configured": bool(data.get("warning_source")),
-        "pollen_species": [species for species in SPECIES if data.get(f"pollen_{species}")],
+        "pollen_sources": len(enabled_sources(hass, data["kleenex_entry_id"]))
+        if data.get("kleenex_entry_id")
+        else 0,
         "legacy_import": bool(data.get("legacy_entry_id")),
         "kleenex_configured": bool(data.get("kleenex_entry_id")),
     }

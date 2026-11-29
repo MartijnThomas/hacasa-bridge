@@ -3,18 +3,13 @@
     "step": {
       "user": {
         "title": "HaCasa Bridge",
-        "description": "Choose local sources or import an existing Air Quality & Pollen entry. For migration, first update the data integration to 2.0 and restart so existing entity IDs can be preserved. A dash means off. No external APIs are called.",
+        "description": "Choose local AQI/NL Weather sources and optionally a Kleenex entry for all enabled pollen types. The old concentration adapter has been removed. A dash means off. The bridge does not fetch external data.",
         "data": {
-          "legacy_entry_id": "Import existing Air Quality & Pollen entry (optional)",
+          "legacy_entry_id": "Import existing ILM air quality/warnings (optional)",
           "name": "Name",
           "aqi_source": "AQI source (optional)",
           "warning_source": "NL Weather warning source (optional)",
-          "kleenex_entry_id": "Kleenex entry (all enabled pollen types)",
-          "pollen_alder": "alder pollen: daily concentration source",
-          "pollen_birch": "birch pollen: daily concentration source",
-          "pollen_grass": "grass pollen: daily concentration source",
-          "pollen_mugwort": "mugwort pollen: daily concentration source",
-          "pollen_ragweed": "ragweed pollen: daily concentration source"
+          "kleenex_entry_id": "Kleenex entry (all enabled pollen types)"
         }
       }
     },
@@ -29,16 +24,11 @@
     "step": {
       "init": {
         "title": "HaCasa sources",
-        "description": "Change local sources. AQI is used directly; pollen and KNMI warnings are converted locally for HaCasa.",
+        "description": "Choose local AQI/NL Weather sources and optionally a Kleenex entry for all enabled pollen types. The old concentration adapter has been removed. A dash means off. The bridge does not fetch external data.",
         "data": {
           "aqi_source": "AQI source (optional)",
           "warning_source": "NL Weather warning source (optional)",
-          "kleenex_entry_id": "Kleenex entry (all enabled pollen types)",
-          "pollen_alder": "alder pollen: daily concentration source",
-          "pollen_birch": "birch pollen: daily concentration source",
-          "pollen_grass": "grass pollen: daily concentration source",
-          "pollen_mugwort": "mugwort pollen: daily concentration source",
-          "pollen_ragweed": "ragweed pollen: daily concentration source"
+          "kleenex_entry_id": "Kleenex entry (all enabled pollen types)"
         }
       }
     }
@@ -47,21 +37,6 @@
     "sensor": {
       "knmi_warnings": {
         "name": "KNMI warnings for HaCasa"
-      },
-      "pollen_alder_level": {
-        "name": "alder pollen level (model)"
-      },
-      "pollen_birch_level": {
-        "name": "birch pollen level (model)"
-      },
-      "pollen_grass_level": {
-        "name": "grass pollen level (model)"
-      },
-      "pollen_mugwort_level": {
-        "name": "mugwort pollen level (model)"
-      },
-      "pollen_ragweed_level": {
-        "name": "ragweed pollen level (model)"
       }
     }
   },
