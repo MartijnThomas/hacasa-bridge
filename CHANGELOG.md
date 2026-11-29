@@ -1,5 +1,12 @@
 # Wijzigingen
 
+## 2.0.1
+
+- Compacte expliciete keuzelijsten in plaats van uitgerekte radiolijsten.
+- Vertaald ‘Niet gebruiken’ in plaats van een onduidelijk streepje.
+- Logische volgorde: naam bij toevoegen, luchtkwaliteit, weerwaarschuwingen, pollen; optionele legacy-import onderaan.
+- Toelichting per bron en behoud van bestaande selecties; oude concentratievelden blijven verwijderd.
+
 ## 2.0.0
 
 - Kleenex is de enige pollenbron; dagelijkse concentratieadapter, vijf oude bronvelden en MeteoSwiss-classificatie verwijderd.

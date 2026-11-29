@@ -1,8 +1,10 @@
-# Testverslag 2.0.0
+# Testverslag 2.0.1
 
 Getest met Python 3.14 en Home Assistant 2026.10.4, met geblokkeerde netwerktoegang.
 
-**40 tests geslaagd**, **98%** statementdekking. De legacy-waarschuwingsmigratie heeft 100% statementdekking.
+**41 tests geslaagd**, **97%** statementdekking. De legacy-waarschuwingsmigratie heeft 100% statementdekking.
+
+Het bronformulier gebruikt expliciete dropdownselectors. Tests controleren de compacte veldvolgorde, afwezigheid van oude pollenconcentratievelden, vertaalbare uitgeschakelde keuze, behoud van bestaande bronnen en normalisatie naar een lege bronwaarde. De Home Assistant-frontendimplementatie bevestigt dat expliciete dropdownmodus geen radiolijst gebruikt en selectoropties op waarde vertaalt; een visuele test in de gebruikersinstallatie blijft nodig na bijwerken/herstarten.
 
 Kleenex is gecontroleerd tegen de openbare broncode van 1.6.7 (commit `e91f107ee03bf4e14aa0b9e4f04f3286deb3f7c5`). Tests controleren providerklassen, datums, storingen, ontbrekende morgeninformatie en alle drie pollengroepen. Een gecombineerde test registreert zes fictieve detailsoorten uit bomen, grassen en kruiden, ieder met concentratie én niveau, en controleert precies zes geëxporteerde adapters zonder vaste soortenlijst.
 

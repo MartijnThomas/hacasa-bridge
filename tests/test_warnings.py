@@ -140,5 +140,6 @@ async def test_options_discover_alert_sensor(hass, entry):
     validator = next(
         value for key, value in result["data_schema"].schema.items() if str(key) == "warning_source"
     )
-    assert "sensor.synthetic_nl_warnings" in validator.container
-    assert "sensor.synthetic_temperature" not in validator.container
+    choices = {option["value"] for option in validator.config["options"]}
+    assert "sensor.synthetic_nl_warnings" in choices
+    assert "sensor.synthetic_temperature" not in choices

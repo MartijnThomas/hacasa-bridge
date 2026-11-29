@@ -1,6 +1,6 @@
 # HaCasa Bridge
 
-Lokale koppeling voor HaCasa Nova en de fork `coasting24/HaCasa`, branch `fork-improvements`. **Versie 2.0.0: Kleenex is de enige pollenbron.** De oude concentratieadapter en MeteoSwiss-afleiding zijn verwijderd. De bridge doet geen externe API-verzoeken.
+Lokale koppeling voor HaCasa Nova en de fork `coasting24/HaCasa`, branch `fork-improvements`. **Versie 2.0.1: Kleenex is de enige pollenbron.** De oude concentratieadapter en MeteoSwiss-afleiding zijn verwijderd. De bridge doet geen externe API-verzoeken.
 
 | Gegevens | Bron |
 | --- | --- |
@@ -16,13 +16,17 @@ AQI wordt direct uit de bron gebruikt, niet gekopieerd of opnieuw berekend. Een 
 1. Installeer **Kleenex Pollen Radar** via HACS en herstart Home Assistant.
 2. Voeg Kleenex toe via **Instellingen → Apparaten & diensten**. Stel daar je eigen regio en plaats/postcode in.
 3. Open het Kleenex-apparaat en schakel de gewenste pollensoorten in. Detailentiteiten zijn standaard uitgeschakeld. De concentratie, het niveau of beide mogen aan staan.
-4. Voeg `https://github.com/MartijnThomas/hacasa-bridge` toe bij **HACS → Custom repositories**, categorie **Integration**. Download/update **HaCasa Bridge 2.0.0** en herstart.
+4. Voeg `https://github.com/MartijnThomas/hacasa-bridge` toe bij **HACS → Custom repositories**, categorie **Integration**. Download/update **HaCasa Bridge 2.0.1** en herstart.
 5. Voeg HaCasa Bridge toe of open **Configureer** bij de bestaande bridge. Kies de **Kleenex-installatie**. Kies eventueel ook een US AQI-bronsensor en de NL Weather-tekst-/waarschuwingssensor met `alerts`.
 6. Open **Ontwikkelaarstools → Acties → HaCasa Bridge: HaCasa-configuratie exporteren** en selecteer je bridge.
 7. Bewaar de JSON-tekst uit het antwoordveld `configuration` als `hacasa-settings.json` op je computer.
 8. Open **HaCasa → Instellingen → Importeren**, kies het bestand en selecteer de weerkaart **Weerinfo**. Vernieuw de pagina.
 
 Dit is een browserimport: geen toegang tot het Home Assistant-bestandssysteem nodig. Minimum: Home Assistant 2026.10.0. HaCasa Bridge is een HACS custom repository, geen officiële HACS-listing.
+
+Het bronformulier gebruikt compacte keuzelijsten voor **Luchtkwaliteit**, **Weerwaarschuwingen** en **Pollen**, met **Niet gebruiken** als uitgeschakelde keuze. Oude dagelijkse concentratievelden zijn niet meer aanwezig. Bij toevoegen staat de optionele import uit een oudere ILM-installatie onderaan.
+
+Zie je nog radiolijsten of de vijf oude concentratievelden? Controleer de geïnstalleerde versie in HACS, werk bij, herstart Home Assistant en open een nieuw configuratievenster. Vernieuw zo nodig ook de browser; een al geopend oud formulier wordt niet automatisch vervangen.
 
 ## Alle ingeschakelde pollensoorten
 

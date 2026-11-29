@@ -3,13 +3,18 @@
     "step": {
       "user": {
         "title": "HaCasa Bridge",
-        "description": "Kies lokale AQI-/NL Weather-bronnen en optioneel een Kleenex-installatie voor alle ingeschakelde pollensoorten. De oude concentratieadapter is verwijderd. Een streepje betekent uit. De bridge haalt zelf geen externe gegevens op.",
+        "description": "Kies de bronnen die je in HaCasa wilt gebruiken. Kies ‘Niet gebruiken’ voor onderdelen die je uit wilt laten. Pollen komen uitsluitend uit Kleenex; alle ingeschakelde pollensoorten worden meegenomen.",
         "data": {
           "legacy_entry_id": "Bestaande ILM-luchtkwaliteit/waarschuwingen importeren (optioneel)",
           "name": "Naam",
-          "aqi_source": "AQI-bronsensor (optioneel)",
-          "warning_source": "NL Weather-waarschuwingssensor (optioneel)",
-          "kleenex_entry_id": "Kleenex-installatie (alle ingeschakelde pollensoorten)"
+          "aqi_source": "Luchtkwaliteit (US AQI)",
+          "warning_source": "Weerwaarschuwingen (NL Weather)",
+          "kleenex_entry_id": "Pollen (Kleenex)"
+        },
+        "data_description": {
+          "aqi_source": "Kies voor Weerinfo een buitenluchtbron met US AQI-schaal.",
+          "warning_source": "Kies de NL Weather-tekst-/waarschuwingssensor, niet de weerentiteit.",
+          "kleenex_entry_id": "Installeer en configureer Kleenex eerst. Schakel de gewenste detailsoorten in bij het Kleenex-apparaat."
         }
       }
     },
@@ -24,11 +29,16 @@
     "step": {
       "init": {
         "title": "HaCasa-bronnen",
-        "description": "Kies lokale AQI-/NL Weather-bronnen en optioneel een Kleenex-installatie voor alle ingeschakelde pollensoorten. De oude concentratieadapter is verwijderd. Een streepje betekent uit. De bridge haalt zelf geen externe gegevens op.",
+        "description": "Kies de bronnen die je in HaCasa wilt gebruiken. Kies ‘Niet gebruiken’ voor onderdelen die je uit wilt laten. Pollen komen uitsluitend uit Kleenex; alle ingeschakelde pollensoorten worden meegenomen.",
         "data": {
-          "aqi_source": "AQI-bronsensor (optioneel)",
-          "warning_source": "NL Weather-waarschuwingssensor (optioneel)",
-          "kleenex_entry_id": "Kleenex-installatie (alle ingeschakelde pollensoorten)"
+          "aqi_source": "Luchtkwaliteit (US AQI)",
+          "warning_source": "Weerwaarschuwingen (NL Weather)",
+          "kleenex_entry_id": "Pollen (Kleenex)"
+        },
+        "data_description": {
+          "aqi_source": "Kies voor Weerinfo een buitenluchtbron met US AQI-schaal.",
+          "warning_source": "Kies de NL Weather-tekst-/waarschuwingssensor, niet de weerentiteit.",
+          "kleenex_entry_id": "Installeer en configureer Kleenex eerst. Schakel de gewenste detailsoorten in bij het Kleenex-apparaat."
         }
       }
     }
@@ -49,6 +59,13 @@
           "name": "HaCasa Bridge",
           "description": "Kies de brug waarvan je instellingen wilt exporteren."
         }
+      }
+    }
+  },
+  "selector": {
+    "source": {
+      "options": {
+        "none": "Niet gebruiken"
       }
     }
   }

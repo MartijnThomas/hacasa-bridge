@@ -13,9 +13,38 @@ from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.hacasa_bridge import async_migrate_entry
+from custom_components.hacasa_bridge.config_flow import form_schema, normalize_sources
 from custom_components.hacasa_bridge.const import DOMAIN, LEGACY_DOMAIN
 from custom_components.hacasa_bridge.diagnostics import async_get_config_entry_diagnostics
 from custom_components.hacasa_bridge.migration import async_migrate_legacy_entities
+
+
+def test_compact_source_form_order_and_legacy_selection(hass):
+    schema = form_schema(hass, {"aqi_source": "sensor.selected_aqi"}, importing=True)
+    fields = {str(key): (key, value) for key, value in schema.schema.items()}
+    assert list(fields) == [
+        "name",
+        "aqi_source",
+        "warning_source",
+        "kleenex_entry_id",
+        "legacy_entry_id",
+    ]
+    for name in ("aqi_source", "warning_source", "kleenex_entry_id", "legacy_entry_id"):
+        marker, selector = fields[name]
+        assert selector.config["mode"] == "dropdown"
+        assert selector.config["translation_key"] == "source"
+        assert selector.config["options"][0]["value"] == "none"
+        assert all(option["label"] != "—" for option in selector.config["options"])
+        assert marker.default() == ("sensor.selected_aqi" if name == "aqi_source" else "none")
+    assert normalize_sources({"name": "none", "aqi_source": "none"}) == {
+        "name": "none",
+        "aqi_source": "",
+    }
+    assert list(map(str, form_schema(hass).schema)) == [
+        "aqi_source",
+        "warning_source",
+        "kleenex_entry_id",
+    ]
 
 
 async def test_flow_and_options(hass):
@@ -33,9 +62,10 @@ async def test_flow_and_options(hass):
         await hass.async_block_till_done()
         options = await hass.config_entries.options.async_init(entry.entry_id)
         result = await hass.config_entries.options.async_configure(
-            options["flow_id"], {"aqi_source": ""}
+            options["flow_id"], {"aqi_source": "none"}
         )
         assert result["type"] is FlowResultType.CREATE_ENTRY
+        assert entry.options["aqi_source"] == ""
 
 
 async def test_empty_flow_rejected(hass):

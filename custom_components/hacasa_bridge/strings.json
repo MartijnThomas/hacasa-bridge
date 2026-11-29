@@ -3,13 +3,18 @@
     "step": {
       "user": {
         "title": "HaCasa Bridge",
-        "description": "Choose local AQI/NL Weather sources and optionally a Kleenex entry for all enabled pollen types. The old concentration adapter has been removed. A dash means off. The bridge does not fetch external data.",
+        "description": "Choose the sources to use in HaCasa. Select ‘Do not use’ to leave a feature off. Pollen come only from Kleenex; all enabled pollen types are included.",
         "data": {
           "legacy_entry_id": "Import existing ILM air quality/warnings (optional)",
           "name": "Name",
-          "aqi_source": "AQI source (optional)",
-          "warning_source": "NL Weather warning source (optional)",
-          "kleenex_entry_id": "Kleenex entry (all enabled pollen types)"
+          "aqi_source": "Air quality (US AQI)",
+          "warning_source": "Weather warnings (NL Weather)",
+          "kleenex_entry_id": "Pollen (Kleenex)"
+        },
+        "data_description": {
+          "aqi_source": "Choose an outdoor source using the US AQI scale for Weather info.",
+          "warning_source": "Choose the NL Weather text/alert sensor, not the weather entity.",
+          "kleenex_entry_id": "Install and configure Kleenex first. Enable desired detail species on the Kleenex device."
         }
       }
     },
@@ -24,11 +29,16 @@
     "step": {
       "init": {
         "title": "HaCasa sources",
-        "description": "Choose local AQI/NL Weather sources and optionally a Kleenex entry for all enabled pollen types. The old concentration adapter has been removed. A dash means off. The bridge does not fetch external data.",
+        "description": "Choose the sources to use in HaCasa. Select ‘Do not use’ to leave a feature off. Pollen come only from Kleenex; all enabled pollen types are included.",
         "data": {
-          "aqi_source": "AQI source (optional)",
-          "warning_source": "NL Weather warning source (optional)",
-          "kleenex_entry_id": "Kleenex entry (all enabled pollen types)"
+          "aqi_source": "Air quality (US AQI)",
+          "warning_source": "Weather warnings (NL Weather)",
+          "kleenex_entry_id": "Pollen (Kleenex)"
+        },
+        "data_description": {
+          "aqi_source": "Choose an outdoor source using the US AQI scale for Weather info.",
+          "warning_source": "Choose the NL Weather text/alert sensor, not the weather entity.",
+          "kleenex_entry_id": "Install and configure Kleenex first. Enable desired detail species on the Kleenex device."
         }
       }
     }
@@ -49,6 +59,13 @@
           "name": "HaCasa Bridge",
           "description": "Choose the bridge whose settings you want to export."
         }
+      }
+    }
+  },
+  "selector": {
+    "source": {
+      "options": {
+        "none": "Do not use"
       }
     }
   }
