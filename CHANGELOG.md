@@ -1,5 +1,12 @@
 # Wijzigingen
 
+## 2.0.2
+
+- Korte pollennamen zonder apparaatprefix of herhaalde providertekst, bijvoorbeeld Hazelaar en Berk.
+- Nederlandse/Engelse groepsnamen met ‘totaal’; Poaceae krijgt de herkenbare naam Grassen.
+- Bestaande entity-ID's, unieke ID's, aangepaste namen, bronvermelding en HaCasa-selecties blijven behouden.
+- Regressietests voor bestaande registraties en de werkelijk gepubliceerde friendly_name.
+
 ## 2.0.1
 
 - Registratie gecorrigeerd van helper naar service-integratie, zodat de bridge onder Integraties en in de exportkeuzelijst verschijnt.

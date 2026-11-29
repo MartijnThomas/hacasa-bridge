@@ -21,6 +21,21 @@ KLEENEX_DOMAIN = "kleenex_pollenradar"
 KLEENEX_NAME = "Kleenex Pollen Radar"
 GROUPS = ("trees", "grass", "weeds")
 LEVELS = {"low": 1, "moderate": 2, "high": 3, "very-high": 3}
+DEFAULT_NAMES = {
+    "trees": "Trees (total)",
+    "grass": "Grasses (total)",
+    "weeds": "Weeds (total)",
+    "poaceae": "Grasses",
+}
+
+
+def pollen_display_name(group, species, names):
+    if not species:
+        return names[group]
+    name = species.strip()
+    if name.casefold() == "poaceae":
+        return names["poaceae"]
+    return name[:1].upper() + name[1:]
 
 
 def enabled_sources(hass, source_entry_id):
@@ -91,15 +106,15 @@ class KleenexPollenSensor(SensorEntity):
     _attr_icon = "mdi:flower-pollen"
     _attr_attribution = "Pollen forecast and classification from Kleenex / Scottex"
 
-    def __init__(self, entry, source_entry_id, key, source, group, species):
+    def __init__(self, entry, source_entry_id, key, source, group, species, names):
         self.source_entity = source.entity_id
         self._data = None
         self.source_entry_id = source_entry_id
-        self.group = group
+        self.pollen_group = group
         self.pollen_species = species
         self._attr_unique_id = f"{entry.entry_id}_kleenex_{source_entry_id}_{key}"
         self._attr_translation_key = None
-        self._attr_name = f"{species or group} pollen (Kleenex)"
+        self._attr_name = pollen_display_name(group, species, names)
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, entry.entry_id)},
             name=entry.title,
@@ -123,13 +138,25 @@ class KleenexPollenSensor(SensorEntity):
                 or registry_entry.disabled_by is not None
             ):
                 raise BridgeError("Selected Kleenex entity unavailable")
-            self._data = kleenex_attributes(coordinator, self.group, self.pollen_species, today)
+            self._data = kleenex_attributes(
+                coordinator, self.pollen_group, self.pollen_species, today
+            )
             self._data["source_entity"] = self.source_entity
         except BridgeError:
             self._data = None
 
     async def async_added_to_hass(self):
         await super().async_added_to_hass()
+        registry = er.async_get(self.hass)
+        registered = registry.async_get(self.entity_id)
+        if registered is not None:
+            options = registered.options.get(DOMAIN, {})
+            managed_name = options.get("pollen_display_name")
+            if registered.name is None or registered.name == managed_name:
+                registry.async_update_entity(self.entity_id, name=self._attr_name)
+                registry.async_update_entity_options(
+                    self.entity_id, DOMAIN, {**options, "pollen_display_name": self._attr_name}
+                )
         self.async_on_remove(
             async_track_state_change_event(self.hass, [self.source_entity], self._update)
         )

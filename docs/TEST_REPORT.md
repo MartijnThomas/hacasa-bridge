@@ -1,8 +1,10 @@
-# Testverslag 2.0.1
+# Testverslag 2.0.2
 
 Getest met Python 3.14 en Home Assistant 2026.10.4, met geblokkeerde netwerktoegang.
 
-**42 tests geslaagd**. De legacy-waarschuwingsmigratie heeft 100% statementdekking in de eerdere dekkingsrun; de registratiecorrectie is daarnaast functioneel getest.
+**45 tests geslaagd**. De legacy-waarschuwingsmigratie heeft 100% statementdekking in de eerdere dekkingsrun; de registratiecorrectie is daarnaast functioneel getest.
+
+De naamgevingstest gebruikt bestaande registry-ID's en controleert de werkelijk gepubliceerde friendly_name: Bomen (totaal), Hazelaar en Grassen, zonder apparaatprefix. Een variant controleert behoud van een eigen gebruikersnaam. Korte namen worden via de officiële entity registry ingesteld omdat de legacy-friendly_name die HaCasa leest anders alsnog het apparaat voorvoegt; eigen namen worden herkend en niet overschreven. De export blijft dezelfde bestaande ID's bevatten.
 
 Een registratieregressietest gebruikt de echte Home Assistant-filterfunctie die de integratie-/exportkeuzelijst voedt. De manifestregistratie is nu `service`: de bridge wordt gevonden met de frontendfilter `device/hub/service` en niet met de helperfilter. Hiermee wordt de concrete oorzaak van de lege exportkeuzelijst afgedekt; uitsluitend server-side exports testen was hiervoor niet voldoende.
 

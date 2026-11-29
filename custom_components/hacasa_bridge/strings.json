@@ -47,6 +47,18 @@
     "sensor": {
       "knmi_warnings": {
         "name": "KNMI warnings for HaCasa"
+      },
+      "pollen_trees": {
+        "name": "Trees (total)"
+      },
+      "pollen_grass": {
+        "name": "Grasses (total)"
+      },
+      "pollen_weeds": {
+        "name": "Weeds (total)"
+      },
+      "pollen_poaceae": {
+        "name": "Grasses"
       }
     }
   },

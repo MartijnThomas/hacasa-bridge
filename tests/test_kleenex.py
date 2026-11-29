@@ -16,12 +16,22 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry, async_
 from custom_components.hacasa_bridge import async_setup_entry
 from custom_components.hacasa_bridge.const import DOMAIN
 from custom_components.hacasa_bridge.kleenex import (
+    DEFAULT_NAMES,
     KLEENEX_DOMAIN,
     KLEENEX_NAME,
     enabled_sources,
     kleenex_attributes,
+    pollen_display_name,
 )
 from custom_components.hacasa_bridge.util import BridgeError
+
+
+def test_short_group_and_species_names():
+    assert pollen_display_name("trees", None, DEFAULT_NAMES) == "Trees (total)"
+    assert pollen_display_name("grass", None, DEFAULT_NAMES) == "Grasses (total)"
+    assert pollen_display_name("weeds", None, DEFAULT_NAMES) == "Weeds (total)"
+    assert pollen_display_name("grass", "Poaceae", DEFAULT_NAMES) == "Grasses"
+    assert pollen_display_name("trees", "  hazelaar  ", DEFAULT_NAMES) == "Hazelaar"
 
 
 @pytest.fixture
@@ -268,5 +278,58 @@ async def test_all_groups_and_arbitrary_enabled_detail_species_exported(hass, en
     )
     assert set(json.loads(response["configuration"])["outPollen"]) == expected
     assert len(expected) == 6
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    await hass.async_block_till_done()
+
+
+@pytest.mark.parametrize("custom_name", [None, "Mijn eigen pollennaam"])
+async def test_short_dutch_names_preserve_existing_ids_and_custom_names(
+    hass, entry, kleenex, custom_name
+):
+    source, coordinator = kleenex
+    hass.config.language = "nl"
+    register(hass, source, "trees_level")
+    register(hass, source, "trees_details-Hazelaar-level")
+    register(hass, source, "grass_details-Poaceae-level")
+    for day in coordinator.data["pollen"]:
+        day["trees_details"] = [{"name": "Hazelaar", "level": "low"}]
+        day["grass_details"] = [{"name": "Poaceae", "level": "moderate"}]
+    registry = er.async_get(hass)
+    original = registry.async_get_or_create(
+        "sensor",
+        DOMAIN,
+        f"{entry.entry_id}_kleenex_{source.entry_id}_trees",
+        config_entry=entry,
+        suggested_object_id="hacasa_bridge_trees_pollen_kleenex",
+        original_name="trees pollen (Kleenex)",
+        has_entity_name=True,
+    )
+    if custom_name:
+        registry.async_update_entity(original.entity_id, name=custom_name)
+    hass.config_entries.async_update_entry(entry, data={"kleenex_entry_id": source.entry_id})
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert hass.states.get(original.entity_id).attributes["friendly_name"] == (
+        custom_name or "Bomen (totaal)"
+    )
+    assert registry.async_get(original.entity_id).original_name == "Bomen (totaal)"
+    for key, expected in [
+        ("trees_details-Hazelaar", "Hazelaar"),
+        ("grass_details-Poaceae", "Grassen"),
+    ]:
+        entity_id = registry.async_get_entity_id(
+            "sensor", DOMAIN, f"{entry.entry_id}_kleenex_{source.entry_id}_{key}"
+        )
+        state = hass.states.get(entity_id)
+        assert state.attributes["friendly_name"] == expected
+        assert state.attributes["data_source"] == "Kleenex Pollen Radar / Scottex"
+    response = await hass.services.async_call(
+        DOMAIN,
+        "export_config",
+        {"config_entry_id": entry.entry_id},
+        blocking=True,
+        return_response=True,
+    )
+    assert original.entity_id in json.loads(response["configuration"])["outPollen"]
     assert await hass.config_entries.async_unload(entry.entry_id)
     await hass.async_block_till_done()

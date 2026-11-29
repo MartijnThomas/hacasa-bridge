@@ -1,6 +1,6 @@
 # HaCasa Bridge
 
-Lokale koppeling voor HaCasa Nova en de fork `coasting24/HaCasa`, branch `fork-improvements`. **Versie 2.0.1: Kleenex is de enige pollenbron.** De oude concentratieadapter en MeteoSwiss-afleiding zijn verwijderd. De bridge doet geen externe API-verzoeken.
+Lokale koppeling voor HaCasa Nova en de fork `coasting24/HaCasa`, branch `fork-improvements`. **Versie 2.0.2: Kleenex is de enige pollenbron.** De oude concentratieadapter en MeteoSwiss-afleiding zijn verwijderd. De bridge doet geen externe API-verzoeken.
 
 | Gegevens | Bron |
 | --- | --- |
@@ -20,7 +20,7 @@ Wil je eerdere dubbele exemplaren opruimen en opnieuw beginnen? Verwijder uitslu
 1. Installeer **Kleenex Pollen Radar** via HACS en herstart Home Assistant.
 2. Voeg Kleenex toe via **Instellingen → Apparaten & diensten**. Stel daar je eigen regio en plaats/postcode in.
 3. Open het Kleenex-apparaat en schakel de gewenste pollensoorten in. Detailentiteiten zijn standaard uitgeschakeld. De concentratie, het niveau of beide mogen aan staan.
-4. Voeg `https://github.com/MartijnThomas/hacasa-bridge` toe bij **HACS → Custom repositories**, categorie **Integration**. Download/update **HaCasa Bridge 2.0.1** en herstart.
+4. Voeg `https://github.com/MartijnThomas/hacasa-bridge` toe bij **HACS → Custom repositories**, categorie **Integration**. Download/update **HaCasa Bridge 2.0.2** en herstart.
 5. Voeg HaCasa Bridge toe of open **Configureer** bij de bestaande bridge. Kies de **Kleenex-installatie**. Kies eventueel ook een US AQI-bronsensor en de NL Weather-tekst-/waarschuwingssensor met `alerts`.
 6. Open **Ontwikkelaarstools → Acties → HaCasa Bridge: HaCasa-configuratie exporteren** en selecteer je bridge.
 7. Bewaar de JSON-tekst uit het antwoordveld `configuration` als `hacasa-settings.json` op je computer.
@@ -43,6 +43,12 @@ De bridge ontdekt **alle ingeschakelde pollenentiteiten van de gekozen Kleenex-i
 - In-/uitschakelen, hernoemen en verwijderen van bronnen wordt lokaal automatisch verwerkt. **Exporteer en importeer opnieuw na het wijzigen van soorten**, omdat HaCasa een vaste lijst sensor-ID's bewaart.
 
 De bridge voegt geen soorten toe die Kleenex zelf niet levert. Beschikbare soorten verschillen per regio en providerrespons. Schakel de gewenste detailentiteiten eerst in bij Kleenex; niet alleen de drie groepssensoren.
+
+## Korte namen in Weerinfo
+
+Vanaf 2.0.2 heten de pollenregels bijvoorbeeld **Hazelaar**, **Berk** en **Brandnetel**, zonder herhaald ‘HaCasa Bridge’, ‘pollen’ of ‘Kleenex’. De groepen heten **Bomen (totaal)**, **Grassen (totaal)** en **Kruiden (totaal)**; de soortfamilie Poaceae wordt **Grassen**. Groepsnamen volgen de Home Assistant-taal; overige soortnamen komen uit Kleenex.
+
+Alle ingeschakelde groepen en detailsoorten blijven beschikbaar. Groepstotalen zijn dus geen extra soort: de toevoeging ‘totaal’ maakt dat onderscheid zichtbaar. Bronvermelding blijft in de sensorattributen. Bestaande sensor-ID's, waarden en de HaCasa-selectie veranderen niet; voor deze naamverbetering hoef je niet opnieuw te importeren. Handmatig gekozen eigen sensornamen worden niet overschreven. Herstart na bijwerken Home Assistant en vernieuw HaCasa.
 
 ## Betekenis van de waarden
 
